@@ -27,9 +27,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--company", type=str, default="", help="Company name fallback when not provided in input.")
     parser.add_argument("--job-title", type=str, default="", help="Job title fallback when not provided in input.")
     parser.add_argument("--url", type=str, default="", help="Job description URL (used when reading text inputs).")
-    parser.add_argument("--output-dir", type=Path, default=Path("CustomResume"), help="Directory for generated DOCX files.")
+    parser.add_argument("--output-dir", type=Path, default=Path("CustomResume"),
+                        help="Directory for generated DOCX files.")
     parser.add_argument("--tracker", type=Path, default=Path("Tracker.csv"), help="CSV file tracking applications.")
-    parser.add_argument("--base-resume-dir", type=Path, default=Path("BaseResume"), help="Directory containing resume markdown sources.")
+    parser.add_argument("--base-resume-dir", type=Path, default=Path("BaseResume"),
+                        help="Directory containing resume markdown sources.")
     return parser
 
 

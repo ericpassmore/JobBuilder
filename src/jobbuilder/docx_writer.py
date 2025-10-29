@@ -34,7 +34,7 @@ def _load_prompt_spec() -> str:
 
 
 def _get_openai_client() -> OpenAI:
-    global _CLIENT
+    global _CLIENT  # pylint: disable=global-statement
     if _CLIENT is None:
         load_dotenv()
         api_key = os.environ.get("OPENAI_API_KEY")
@@ -212,7 +212,8 @@ def create_cover_letter_docx(
             "PRIMARY RESUME MARKDOWN:",
             resume_assets_text,
             "",
-            "Create a cover letter highlighting the strongest matches and return the final .docx file as Base64 per instructions.",
+            "Create a cover letter highlighting the strongest matches,"
+            " and return the final .docx file as Base64 per instructions.",
         ]
     )
 

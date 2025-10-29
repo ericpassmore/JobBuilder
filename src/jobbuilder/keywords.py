@@ -1,3 +1,5 @@
+"""Utilities for extracting and ranking keywords from job descriptions."""
+
 import re
 from collections import Counter, defaultdict
 from typing import List, Tuple, Dict, Any
@@ -184,7 +186,10 @@ def _type_for(term: str) -> str:
     if any(s in normalized for s in SOFT_SKILLS) or any(hint in normalized for hint in SOFT_PHRASE_HINTS):
         return "soft"
     # weak signal: looks like library/runtime
-    if re.search(r"(api|apis|sdk|framework|platform|service|pipeline|kubernetes|docker|cloud|observability|data)", normalized):
+    if re.search(
+        r"(api|apis|sdk|framework|platform|service|pipeline|kubernetes|docker|cloud|observability|data)",
+        normalized,
+    ):
         return "tech"
     if {"strategy", "product", "growth"} & token_set:
         return "soft"
@@ -203,8 +208,9 @@ def _modifier_multiplier(sent: str) -> float:
 
 def extract_keywords_pro(text: str, max_keywords: int = 15) -> List[Dict[str, Any]]:
     """
-    Returns a ranked list of dicts:
-    { 'term': str, 'score': float, 'type': 'tech|cert|soft|other', 'evidence': [{'section':..., 'sentence':...}], 'variants': set() }
+    Return a ranked list of keyword dictionaries.
+
+    Each entry includes keys: 'term', 'score', 'type', 'evidence', and 'variants'.
     """
     sections = _split_sections(text)
     scores = Counter()

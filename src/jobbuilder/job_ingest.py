@@ -53,7 +53,13 @@ def _read_urls_file(
                 continue
 
             company = (row.get("company") or row.get("Company") or default_company or "").strip()
-            job_title = (row.get("job_title") or row.get("title") or row.get("JobTitle") or default_job_title or "").strip()
+            job_title = (
+                row.get("job_title")
+                or row.get("title")
+                or row.get("JobTitle")
+                or default_job_title
+                or ""
+            ).strip()
 
             try:
                 description = fetch_job_description(url)
