@@ -6,7 +6,7 @@ import base64
 import os
 import re
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -75,12 +75,63 @@ def _format_supporting_docs(docs: Dict[str, str]) -> str:
     return "\n\n".join(parts)
 
 
+def _summarize_keyword_details(
+    keyword_terms: List[str],
+    keyword_details: Optional[List[Dict[str, Any]]] = None,
+    max_items: int = 5,
+) -> str:
+    if not keyword_terms:
+        return "None provided"
+    if not keyword_details:
+        return ", ".join(keyword_terms)
+
+    lines: List[str] = []
+    used = 0
+
+    for detail in keyword_details:
+        term = detail.get("term")
+        if not term:
+            continue
+        tag = detail.get("type")
+        tag_note = f" ({tag})" if tag and tag != "other" else ""
+
+        evidence = detail.get("evidence") or []
+        snippet = ""
+        if evidence:
+            first = evidence[0]
+            section = (first.get("section") or "").strip()
+            sentence = (first.get("sentence") or "").strip()
+            sentence = re.sub(r"\s+", " ", sentence)
+            section = re.sub(r"\s+", " ", section)
+            if sentence and section:
+                snippet = f"{section}: {sentence}"
+            elif sentence:
+                snippet = sentence
+            elif section:
+                snippet = section
+        snippet = snippet.strip()
+        if snippet:
+            snippet = snippet[:160]
+            lines.append(f"- {term}{tag_note}: {snippet}")
+        else:
+            lines.append(f"- {term}{tag_note}")
+
+        used += 1
+        if used >= max_items:
+            break
+
+    if not lines:
+        return ", ".join(keyword_terms)
+    return "\n".join(lines)
+
+
 def create_resume_docx(
     output_path: Path,
     resume_assets_text: str,
     supporting_docs: Dict[str, str],
     job_listing: JobListing,
     keywords: List[str],
+    keyword_details: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     contact = parse_contact_block(resume_assets_text)
     prompt_spec = _load_prompt_spec()
@@ -101,7 +152,7 @@ def create_resume_docx(
             f"Job Description URL: {job_listing.url or 'N/A'}",
             "",
             "TARGET KEYWORDS:",
-            ", ".join(keywords) or "None provided",
+            _summarize_keyword_details(keywords, keyword_details),
             "",
             "JOB DESCRIPTION:",
             job_listing.description,
@@ -132,6 +183,7 @@ def create_cover_letter_docx(
     job_listing: JobListing,
     keywords: List[str],
     contact_override: Optional[Dict[str, str]] = None,
+    keyword_details: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     contact = contact_override or parse_contact_block(resume_assets_text)
     prompt_spec = _load_prompt_spec()
@@ -152,7 +204,7 @@ def create_cover_letter_docx(
             f"Job Description URL: {job_listing.url or 'N/A'}",
             "",
             "TARGET KEYWORDS:",
-            ", ".join(keywords) or "None provided",
+            _summarize_keyword_details(keywords, keyword_details),
             "",
             "JOB DESCRIPTION:",
             job_listing.description,

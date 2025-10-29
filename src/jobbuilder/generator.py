@@ -6,11 +6,11 @@ import re
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
+from typing import Any, Dict, List
 
 from .docx_writer import create_cover_letter_docx, create_resume_docx
 from .job_ingest import JobListing
-from .keywords import extract_keywords
+from .keywords import extract_keywords_pro
 from .resume_sources import ResumeAssets
 from .tracker import update_tracker
 
@@ -33,6 +33,7 @@ class GenerationResult:
     cover_letter_path: Path
     tracker_path: Path
     keywords: List[str]
+    keyword_details: List[Dict[str, Any]]
 
 
 def generate_package(
@@ -43,8 +44,10 @@ def generate_package(
 ) -> GenerationResult:
     """Produce tailored resume + cover letter and update the tracker."""
 
-    keywords = extract_keywords(job_listing.description)
-    headline_keywords = keywords[:3]
+    keyword_entries = extract_keywords_pro(job_listing.description)
+    keyword_terms = [entry["term"] for entry in keyword_entries]
+    headline_keywords = keyword_terms[:3]
+    headline_keyword_details = keyword_entries[:5]
 
     url_hash = _hash_url(job_listing.url)
 
@@ -63,6 +66,7 @@ def generate_package(
         supporting_docs=resume_assets.supporting_docs,
         job_listing=job_listing,
         keywords=headline_keywords,
+        keyword_details=headline_keyword_details,
     )
 
     create_cover_letter_docx(
@@ -70,9 +74,10 @@ def generate_package(
         resume_assets_text=resume_assets.primary_resume,
         job_listing=job_listing,
         keywords=headline_keywords,
+        keyword_details=headline_keyword_details,
     )
 
-    notes = "; ".join(keywords[:8])
+    notes = "; ".join(keyword_terms[:8])
     update_tracker(
         tracker_path=tracker_path,
         job_listing=job_listing,
@@ -86,5 +91,6 @@ def generate_package(
         resume_path=resume_path,
         cover_letter_path=cover_letter_path,
         tracker_path=tracker_path,
-        keywords=keywords,
+        keywords=keyword_terms,
+        keyword_details=keyword_entries,
     )
