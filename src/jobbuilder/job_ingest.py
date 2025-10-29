@@ -95,7 +95,6 @@ def job_from_text(
 
 def load_job_listings(
     urls_file: Optional[Path] = None,
-    description_file: Optional[Path] = None,
     read_stdin: bool = False,
     company: Optional[str] = None,
     job_title: Optional[str] = None,
@@ -105,7 +104,6 @@ def load_job_listings(
     Load job listings from the configured sources.
 
     - urls_file: CSV with columns (url, company?, job_title?)
-    - description_file: plaintext markdown with job description
     - read_stdin: read entire stdin stream as job description text
     """
 
@@ -113,18 +111,6 @@ def load_job_listings(
 
     if urls_file:
         listings.extend(_read_urls_file(urls_file, default_company=company, default_job_title=job_title))
-
-    if description_file:
-        text = description_file.read_text(encoding="utf-8")
-        listings.append(
-            job_from_text(
-                text=text,
-                company=company or "Unknown Company",
-                job_title=job_title or "Unknown Role",
-                url=url,
-                source=f"file:{description_file.name}",
-            )
-        )
 
     if read_stdin:
         stdin_text = sys.stdin.read().strip()

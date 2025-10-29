@@ -11,7 +11,7 @@ Python tooling to turn existing resume markdown content into company-specific re
 ## Inputs
 - Job descriptions via:
   - CSV file `company,job_title,url` passed with `--urls-file`
-  - Plaintext file via `--job-desc-file`
+  - Interactive prompt when no other source is provided (pastes until `END` line)
   - STDIN stream when `--use-stdin` is passed
 - Optional company/job title fallbacks via `--company` and `--job-title`
 
@@ -22,8 +22,11 @@ Python tooling to turn existing resume markdown content into company-specific re
 
 ## Usage Examples
 ```bash
-# From a single job description text file
-python -m jobbuilder --job-desc-file sample_job.txt --company "Acme Labs" --job-title "Director of Wallet Security"
+# Interactive single job mode; paste description then type END on its own line
+python -m jobbuilder --company "Acme Labs" --job-title "Director of Wallet Security"
+# PASTE Job Description | END >>>
+# ...paste the description...
+# END
 
 # From CSV of URLs with metadata
 # The file must have a header with at least a url column (optional company/job_title columns are honored too).

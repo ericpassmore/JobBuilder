@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -72,8 +72,8 @@ def update_tracker(
     notes: str = "",
 ) -> TrackerRecord:
     """Insert or update a tracker row for the job listing."""
+    now = utc_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    now = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
 
     existing = _load_existing(tracker_path)
 
