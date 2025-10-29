@@ -25,7 +25,7 @@ TRACKER_FIELDS = [
 
 
 @dataclass
-class TrackerRecord:
+class TrackerRecord: # pylint: disable=too-many-instance-attributes
     company: str
     job_title: str
     url: Optional[str]

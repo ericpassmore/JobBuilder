@@ -26,6 +26,7 @@ Python tooling to turn existing resume markdown content into company-specific re
 python -m jobbuilder --job-desc-file sample_job.txt --company "Acme Labs" --job-title "Director of Wallet Security"
 
 # From CSV of URLs with metadata
+# The file must have a header with at least a url column (optional company/job_title columns are honored too).
 python -m jobbuilder --urls-file jobs.csv
 
 # Pipe description from clipboard/text

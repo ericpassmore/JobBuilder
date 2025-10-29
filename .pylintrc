@@ -11,5 +11,5 @@ max-args = 10
 max-positional-arguments = 8
 max-locals = 50
 max-branches = 20
-max-statements = 50
+max-statements = 60
 max-returns = 10

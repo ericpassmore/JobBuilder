@@ -2,7 +2,7 @@
 
 import re
 from collections import Counter, defaultdict
-from typing import List, Tuple, Dict, Any
+from typing import Any, DefaultDict, Dict, List, Tuple
 
 SECTION_WEIGHTS = {
     "requirements": 1.6, "must have": 1.6, "you must": 1.6, "qualifications": 1.5,
@@ -206,6 +206,21 @@ def _modifier_multiplier(sent: str) -> float:
             mult *= w
     return mult
 
+def _canonicalize_candidate(norm: str) -> tuple[str, List[str]]:
+    """Return canonical token string and token list for a normalized candidate."""
+    canon = norm.replace(".js", "").replace("+", "plus")
+    tokens = canon.split()
+    while tokens and tokens[0] in STOPWORDS:
+        tokens.pop(0)
+    while tokens and tokens[-1] in STOPWORDS:
+        tokens.pop()
+    while tokens and tokens[0] in BORING_PREFIXES:
+        tokens.pop(0)
+    tokens = [tok for tok in tokens if tok not in STOPWORDS]
+    canon = " ".join(tokens)
+    return canon, tokens
+
+
 def extract_keywords_pro(text: str, max_keywords: int = 15) -> List[Dict[str, Any]]:
     """
     Return a ranked list of keyword dictionaries.
@@ -213,7 +228,7 @@ def extract_keywords_pro(text: str, max_keywords: int = 15) -> List[Dict[str, An
     Each entry includes keys: 'term', 'score', 'type', 'evidence', and 'variants'.
     """
     sections = _split_sections(text)
-    scores = Counter()
+    scores: DefaultDict[str, float] = defaultdict(float)
     evidence = defaultdict(list)
     variants = defaultdict(set)
     base_freq = Counter()
@@ -230,16 +245,7 @@ def extract_keywords_pro(text: str, max_keywords: int = 15) -> List[Dict[str, An
                 if norm in STOPWORDS or len(norm) < 3:
                     continue
                 # collapse redundant variants like "Node" vs "Node.js"
-                canon = norm.replace(".js", "").replace("+", "plus")
-                canon_tokens = canon.split()
-                while canon_tokens and canon_tokens[0] in STOPWORDS:
-                    canon_tokens.pop(0)
-                while canon_tokens and canon_tokens[-1] in STOPWORDS:
-                    canon_tokens.pop()
-                while canon_tokens and canon_tokens[0] in BORING_PREFIXES:
-                    canon_tokens.pop(0)
-                canon_tokens = [tok for tok in canon_tokens if tok not in STOPWORDS]
-                canon = " ".join(canon_tokens)
+                canon, canon_tokens = _canonicalize_candidate(norm)
                 if not canon:
                     continue
                 # bump versioned tokens a little
