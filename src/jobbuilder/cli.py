@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .generator import generate_package
+from .generator import debug_openai_package, generate_package
 from .job_ingest import JobListing, job_from_text, load_job_listings
 from .resume_sources import ResumeAssets, load_resume_assets
 
@@ -31,6 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tracker", type=Path, default=Path("Tracker.csv"), help="CSV file tracking applications.")
     parser.add_argument("--base-resume-dir", type=Path, default=Path("BaseResume"),
                         help="Directory containing resume markdown sources.")
+    parser.add_argument(
+        "--debug-openai",
+        action="store_true",
+        help="Print the OpenAI request messages instead of generating files.",
+    )
     return parser
 
 
@@ -78,6 +83,16 @@ def main(argv: list[str] | None = None) -> int:
     if not job_listings:
         parser.error("No job descriptions provided. Supply --urls-file, --use-stdin, or paste a description when prompted.")
         return 2
+
+    if args.debug_openai:
+        for job in job_listings:
+            job = _ensure_metadata(job, args.company, args.job_title)
+            debug_openai_package(
+                job_listing=job,
+                resume_assets=resume_assets,
+                output_dir=args.output_dir,
+            )
+        return 0
 
     results = []
 

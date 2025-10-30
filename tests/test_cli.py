@@ -137,3 +137,33 @@ def test_cli_generates_artifacts_for_disney_android_role(monkeypatch: pytest.Mon
     assert "Generated resume:" in captured
     assert "Generated cover letter:" in captured
     assert "Top keywords:" in captured
+
+
+def test_cli_debug_openai_prints_messages(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    base_resume_dir = Path(__file__).resolve().parents[1] / "BaseResume"
+    output_dir = tmp_path / "CustomResume"
+    tracker_path = tmp_path / "Tracker.csv"
+
+    monkeypatch.setattr(cli, "_prompt_for_description", lambda: DISNEY_ANDROID_DESCRIPTION)
+
+    exit_code = cli.main(
+        [
+            "--company",
+            "Disney",
+            "--job-title",
+            "Software Engineer II- Android",
+            "--output-dir",
+            str(output_dir),
+            "--tracker",
+            str(tracker_path),
+            "--base-resume-dir",
+            str(base_resume_dir),
+            "--debug-openai",
+        ]
+    )
+
+    assert exit_code == 0
+    captured = capsys.readouterr().out
+    assert "OPENAI DEBUG (RESUME)" in captured
+    assert "OPENAI DEBUG (COVER LETTER)" in captured
+    assert not output_dir.exists(), "Debug mode should not create output files"

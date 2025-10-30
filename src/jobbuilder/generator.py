@@ -36,6 +36,50 @@ class GenerationResult:
     keyword_details: List[Dict[str, Any]]
 
 
+def debug_openai_package(
+    job_listing: JobListing,
+    resume_assets: ResumeAssets,
+    output_dir: Path,
+) -> None:
+    """Print the OpenAI messages that would be sent and skip generation."""
+
+    keyword_entries = extract_keywords_pro(job_listing.description)
+    keyword_terms = [entry["term"] for entry in keyword_entries]
+    headline_keywords = keyword_terms[:3]
+    headline_keyword_details = keyword_entries[:5]
+
+    url_hash = _hash_url(job_listing.url)
+
+    safe_company = _sanitize_for_filename(job_listing.company or "company")
+    safe_title = _sanitize_for_filename(job_listing.job_title or "role")
+
+    resume_filename = f"{safe_company}_{safe_title}_{url_hash}.docx"
+    cover_letter_filename = f"{safe_company}_{safe_title}_{url_hash}_cover_letter.docx"
+
+    resume_path = output_dir / resume_filename
+    cover_letter_path = output_dir / cover_letter_filename
+
+    print(f"=== Debugging OpenAI prompts for {job_listing.company} — {job_listing.job_title} ===")
+    create_resume_docx(
+        output_path=resume_path,
+        resume_assets_text=resume_assets.primary_resume,
+        supporting_docs=resume_assets.supporting_docs,
+        job_listing=job_listing,
+        keywords=headline_keywords,
+        keyword_details=headline_keyword_details,
+        debug_mode=True,
+    )
+    create_cover_letter_docx(
+        output_path=cover_letter_path,
+        resume_assets_text=resume_assets.primary_resume,
+        job_listing=job_listing,
+        keywords=headline_keywords,
+        keyword_details=headline_keyword_details,
+        debug_mode=True,
+    )
+    print("Debug mode completed. No files were created, and the tracker was not updated.")
+
+
 def generate_package(
     job_listing: JobListing,
     resume_assets: ResumeAssets,
