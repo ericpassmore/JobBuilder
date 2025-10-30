@@ -1,6 +1,7 @@
 # Ignore Base File
 BaseResume
 Tracker.csv
+CustomResume
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
